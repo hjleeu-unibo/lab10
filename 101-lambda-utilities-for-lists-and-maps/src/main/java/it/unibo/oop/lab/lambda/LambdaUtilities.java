@@ -2,6 +2,8 @@ package it.unibo.oop.lab.lambda;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,8 +15,10 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import static java.util.Collections.emptyList;
-import static java.util.Collections.emptyMap;
+// CHECKSTYLE: UnusedImports OFF
+// import static java.util.Collections.emptyList;
+// import static java.util.Collections.emptyMap;
+// CHECKSTYLE: UnusedImports ON
 
 /**
  * This class will contain four utility functions on lists and maps, of which the first one is provided as example.
@@ -64,7 +68,9 @@ public final class LambdaUtilities {
         /*
          * Suggestion: consider Optional.filter
          */
-        return emptyList();
+        final List<Optional<T>> resultList = new ArrayList<>();
+        list.forEach(o -> resultList.add(Optional.of(o).filter(pre)));
+        return resultList;
     }
 
     /**
@@ -83,7 +89,29 @@ public final class LambdaUtilities {
         /*
          * Suggestion: consider Map.merge
          */
-        return emptyMap();
+        final Map<R, Set<T>> resultMap = new LinkedHashMap<>();
+        list.forEach(l -> resultMap.merge(op.apply(l), Set.of(l), LambdaUtilities::union));
+        // It is the equivalent of
+        /* resultMap.merge(op.apply(l), Set.of(l), (Set<T> old, Set<T> new) -> {
+        *    union(old, new)
+        *  });
+        */
+        return resultMap;
+    }
+
+    /**
+     * @param set1
+     *              input set
+     * @param set2
+     *              input set
+     * @param <T>
+     *              element type
+     * @return a union set of the two input sets
+     */
+    private static <T> Set<T> union(final Set<? extends T> set1, final Set<? extends T> set2) {
+        final Set<T> union = new LinkedHashSet<>(set1);
+        union.addAll(set2);
+        return union;
     }
 
     /**
@@ -104,7 +132,9 @@ public final class LambdaUtilities {
          *
          * Keep in mind that a map can be iterated through its forEach method
          */
-        return emptyMap();
+        final Map<K, V> resultMap = new LinkedHashMap<>();
+        map.forEach((k, v) -> resultMap.put(k, v.orElse(def.get())));
+        return resultMap;
     }
 
     /**
